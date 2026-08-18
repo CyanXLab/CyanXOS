@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^powershell -Command \"Get-ChildItem -Include \\*\\.c, \\*\\.h \\| Measure-Object \\| Select-Object Count\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

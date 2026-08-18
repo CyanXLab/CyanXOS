@@ -1,0 +1,18 @@
+
+=== CyanxOS Kernel Starting ===
+VGA initialized
+Initializing CPU... OK
+Initializing GDT... G12345678L9RAJBTCOK
+Initializing IDT... IDT loaded: limit=07??, base=001071<0
+OK
+Initializing ISRs... OK
+Initializing memory management... OK
+Initializing process management... OK
+Initializing timer... OK
+Initializing keyboard... OK
+Initializing file system... OK
+Initializing system calls... OK
+Initializing GUI... Enabling interrupts... OK
+
+Starting shell...
+Shell started!

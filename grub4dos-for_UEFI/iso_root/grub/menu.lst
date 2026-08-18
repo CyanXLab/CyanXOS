@@ -1,0 +1,25 @@
+# 图形/终端设置
+graphicsmode -1 800 600
+font /grub/unifont.hex.gz
+
+# 默认启动项，超时时间（秒）
+default 0
+timeout 5
+
+# 菜单项：启动 CyanxOS
+title CyanxOS
+    # 加载内核到内存，指定入口地址
+    kernel /boot/cyanxos.bin
+    boot
+
+# 命令行模式
+title Command Line
+    commandline
+
+# 重启
+title Reboot
+    reboot
+
+# 关机
+title Halt
+    halt

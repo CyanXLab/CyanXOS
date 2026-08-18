@@ -1,0 +1,1 @@
+xorriso -as mkisofs -o CyanxOS.iso -e EFI/BOOT/BOOTX64.EFI -no-emul-boot iso_ready/

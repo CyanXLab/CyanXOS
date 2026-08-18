@@ -1,0 +1,48 @@
+# Windows-specific Makefile
+
+# Define tools
+CC = gcc
+AS = nasm
+LD = ld
+
+# Define directories
+BUILD_DIR = build
+ISO_DIR = isodir
+KERNEL = $(BUILD_DIR)/kernel.elf
+
+# Default target
+all: $(KERNEL) $(ISO_DIR)/boot/grub/grub.cfg $(BUILD_DIR)/stage2.asm
+	@echo Creating directories...
+	@if not exist "$(BUILD_DIR)" mkdir $(BUILD_DIR)
+	@if not exist "$(ISO_DIR)" mkdir $(ISO_DIR)
+	@if not exist "$(ISO_DIR)/boot/grub" mkdir $(ISO_DIR)/boot/grub
+	@echo Copying files...
+	@copy /Y $(BUILD_DIR)/kernel.elf $(ISO_DIR)/boot/kernel.elf >nul
+	@copy /Y $(BUILD_DIR)/stage2.asm $(ISO_DIR)/boot/stage2.asm >nul
+	@echo Creating GRUB config...
+	@echo menuentry "CyanxOS" { > $(ISO_DIR)/boot/grub/grub.cfg
+	@echo 	loopback loop (hd0,1)/boot >> $(ISO_DIR)/boot/grub/grub.cfg
+	@echo 	linux (loop)/kernel.elf >> $(ISO_DIR)/boot/grub/grub.cfg
+	@echo 	initrd (loop)/stage2.asm >> $(ISO_DIR)/boot/grub/grub.cfg
+	@echo } >> $(ISO_DIR)/boot/grub/grub.cfg
+
+$(KERNEL): $(BUILD_DIR)/kernel_entry.o $(BUILD_DIR)/kernel.o
+	@echo Linking kernel...
+	$(LD) -T linker.ld -o $@ $^ -L$(BUILD_DIR)
+
+$(BUILD_DIR)/%.o: src/%.c
+	@echo Compiling $<...
+	@if not exist "$(BUILD_DIR)" mkdir $(BUILD_DIR)
+	$(CC) -ffreestanding -fno-stack-protector -m32 -Wall -Wextra -Werror -std=c11 -O2 -c $< -o $@
+
+$(BUILD_DIR)/stage2.asm: boot/stage2.asm
+	@echo Assembling stage2...
+	@if not exist "$(BUILD_DIR)" mkdir $(BUILD_DIR)
+	nasm -f elf $< -o $@
+
+clean:
+	@echo Cleaning build directories...
+	@powershell -Command "if (Test-Path $(BUILD_DIR)) { Remove-Item -Recurse -Force $(BUILD_DIR)}"
+	@powershell -Command "if (Test-Path $(ISO_DIR)) { Remove-Item -Recurse -Force $(ISO_DIR)}"
+	@mkdir $(BUILD_DIR) 2>nul || exit 0
+	@mkdir $(ISO_DIR) 2>nul || exit 0
